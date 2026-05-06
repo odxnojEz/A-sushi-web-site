@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sakura Sushi | Sumqayıt</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* ========== VARIABLES ========== */
+        :root {
+            --bg: #050505;
+            --bg2: #0c0c0c;
+            --bg3: #111111;
+            --gold: #c9a84c;
+            --gold-light: #e8c97a;
+            --red: #c53030;
+            --red-light: #e53e3e;
+            --white: #ffffff;
+            --dim: rgba(255,255,255,0.6);
+            --dim2: rgba(255,255,255,0.35);
+            --border: rgba(201,168,76,0.18);
+            --border-hover: rgba(201,168,76,0.5);
+            --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* ========== RESET ========== */
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body {
+            background: var(--bg);
+            color: var(--white);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ========== SCROLLBAR ========== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--red); }
+
+        /* ========== SELECTION ========== */
+        ::selection { background: var(--gold); color: var(--bg); }
+
+        /* ========== CURSOR ========== */
+        .cursor {
+            position: fixed;
+            top: 0; left: 0;
+            width: 10px; height: 10px;
+            background: var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%,-50%);
+            transition: transform 0.1s var(--ease), width 0.3s var(--ease), height 0.3s var(--ease), background 0.3s;
+            mix-blend-mode: difference;
+        }
+        .cursor-ring {
+            position: fixed;
+            top: 0; left: 0;
+            width: 36px; height: 36px;
+            border: 1.5px solid rgba(201,168,76,0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99998;
+            transform: translate(-50%,-50%);
+            transition: transform 0.15s var(--ease), width 0.3s var(--ease), height 0.3s var(--ease);
+        }
+        body:has(a:hover) .cursor, body:has(button:hover) .cursor { width:18px; height:18px; }
+        body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { width:52px; height:52px; }
+
+        /* ========== PRELOADER ========== */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99997;
+            transition: opacity 0.8s var(--ease), visibility 0.8s;
+        }
+        #preloader.hidden { opacity:0; visibility:hidden; }
+        .preloader-inner { text-align:center; }
+        .preloader-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 60px;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 12px;
+            animation: breathe 1.4s ease-in-out infinite;
+        }
+        .preloader-line {
+            width: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 16px auto 0;
+            animation: expandLine 2s var(--ease-out) forwards;
+        }
+        @keyframes breathe {
+            0%,100% { opacity:.5; text-shadow: 0 0 20px rgba(201,168,76,.2); }
+            50% { opacity:1; text-shadow: 0 0 50px rgba(201,168,76,.6); }
+        }
+        @keyframes expandLine { to { width: 200px; } }
+        .preloader-petals {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .petal {
+            position: absolute;
+            top: -20px;
+            width: 8px; height: 10px;
+            background: radial-gradient(ellipse at 30% 30%, #e8c97a, #c9a84c55);
+            border-radius: 0 100% 0 100%;
+            opacity: 0;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity:.8; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity:0; }
+        }
+
+        /* ========== NAVBAR ========== */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 28px 0;
+            transition: padding .5s var(--ease), background .5s, box-shadow .5s;
+        }
+        nav.scrolled {
+            padding: 16px 0;
+            background: rgba(5,5,5,.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 1px 0 var(--border), 0 10px 40px rgba(0,0,0,.5);
+        }
+        nav .container { display:flex; align-items:center; justify-content:space-between; }
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 26px;
+            color: var(--gold);
+            text-decoration: none;
+            letter-spacing: 5px;
+            transition: text-shadow .3s;
+        }
+        .logo:hover { text-shadow: 0 0 30px rgba(201,168,76,.7); }
+        .logo span { color: var(--red-light); }
+
+        .nav-links {
+            display: flex;
+            gap: 36px;
+            align-items: center;
+            list-style: none;
+        }
+        .nav-links a {
+            color: var(--dim);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            transition: color .3s;
+            position: relative;
+        }
+        .nav-links a::after {
+            content:'';
+            position:absolute;
+            bottom:-4px; left:0;
+            height:1px; width:0;
+            background: var(--gold);
+            transition: width .4s var(--ease);
+        }
+        .nav-links a:hover { color: var(--gold); }
+        .nav-links a:hover::after { width:100%; }
+
+        .nav-cta {
+            background: var(--red);
+            color: #fff;
+            padding: 11px 26px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .3s, transform .3s, box-shadow .3s;
+            clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+            box-shadow: 0 4px 20px rgba(197,48,48,.3);
+        }
+        .nav-cta:hover {
+            background: var(--red-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(197,48,48,.5);
+        }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 4px;
+        }
+        .hamburger span {
+            display: block;
+            width: 26px; height: 2px;
+            background: var(--gold);
+            transition: transform .4s var(--ease), opacity .3s, width .4s;
+        }
+        .hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .hamburger.active span:nth-child(2) { opacity:0; width:0; }
+        .hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        /* Mobile nav */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5,5,5,.98);
+            backdrop-filter: blur(20px);
+            z-index: 999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+        }
+        .mobile-nav.open { display:flex; }
+        .mobile-nav a {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 42px;
+            font-weight: 600;
+            color: var(--gold);
+            text-decoration: none;
+            transition: color .3s, letter-spacing .3s;
+            letter-spacing: 4px;
+        }
+        .mobile-nav a:hover { color: var(--red-light); letter-spacing:8px; }
+
+        /* ========== CONTAINER ========== */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+        /* ========== HERO ========== */
+        #hero {
+            height: 100vh;
+            min-height: 700px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: 
+                linear-gradient(to bottom, rgba(5,5,5,.3) 0%, rgba(5,5,5,.7) 60%, rgba(5,5,5,1) 100%),
+                linear-gradient(135deg, rgba(197,48,48,.12) 0%, transparent 50%),
+                url('https://images.unsplash.com/photo-1617196034183-421b4040ed20?w=1800&q=90') center/cover no-repeat;
+            transform: scale(1.05);
+            animation: slowZoom 20s ease-in-out infinite alternate;
+        }
+        @keyframes slowZoom {
+            from { transform: scale(1.05); }
+            to { transform: scale(1.12); }
+        }
+        .hero-noise {
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 900px;
+            padding: 0 24px;
+        }
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 28px;
+            opacity: 0;
+            animation: revealUp .8s var(--ease-out) 2s forwards;
+        }
+        .hero-tag::before, .hero-tag::after {
+            content:'';
+            display:block;
+            width:30px; height:1px;
+            background: var(--gold);
+        }
+        .hero-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(62px, 13vw, 130px);
+            font-weight: 700;
+            line-height: 0.92;
+            letter-spacing: -3px;
+            color: var(--gold);
+            text-shadow: 0 10px 60px rgba(201,168,76,.2);
+            margin-bottom: 8px;
+            opacity: 0;
+            animation: revealUp .9s var(--ease-out) 2.1s forwards;
+        }
+        .hero-title span {
+            display: block;
+            color: var(--white);
+            font-style: normal;
+            font-size: 0.55em;
+            letter-spacing: 16px;
+            text-transform: uppercase;
+            font-weight: 300;
+            margin-top: 12px;
+            margin-bottom: 6px;
+        }
+        .hero-title em {
+            color: var(--red-light);
+            font-style: italic;
+        }
+        .hero-sub {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 20px;
+            color: var(--dim);
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: revealUp .9s var(--ease-out) 2.3s forwards;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: revealUp .9s var(--ease-out) 2.5s forwards;
+        }
+        @keyframes revealUp {
+            from { opacity:0; transform: translateY(30px); }
+            to { opacity:1; transform: translateY(0); }
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 38px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: transform .4s var(--ease), box-shadow .4s, background .3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::after {
+            content:'';
+            position:absolute;
+            inset:0;
+            background: rgba(255,255,255,.08);
+            transform: translateX(-100%);
+            transition: transform .4s var(--ease);
+        }
+        .btn:hover::after { transform: translateX(0); }
+        .btn-red {
+            background: var(--red);
+            color: #fff;
+            box-shadow: 0 8px 30px rgba(197,48,48,.35);
+            clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+        }
+        .btn-red:hover { transform: translateY(-4px); box-shadow: 0 16px 50px rgba(197,48,48,.55); }
+        .btn-outline {
+            border: 1px solid var(--border-hover);
+            color: var(--gold);
+            background: transparent;
+        }
+        .btn-outline:hover {
+            background: rgba(201,168,76,.1);
+            border-color: var(--gold);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(201,168,76,.15);
+        }
+
+        .hero-scroll {
+            position: absolute;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            animation: fadeIn 1s ease 3.2s forwards;
+        }
+        .hero-scroll span {
+            font-size: 9px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--dim2);
+            writing-mode: vertical-lr;
+        }
+        .scroll-line {
+            width: 1px;
+            height: 50px;
+            background: linear-gradient(to bottom, var(--gold), transparent);
+            animation: scrollPulse 2s ease-in-out infinite;
+        }
+        @keyframes scrollPulse {
+            0%,100% { opacity:.4; transform: scaleY(.8); }
+            50% { opacity:1; transform: scaleY(1); }
+        }
+        @keyframes fadeIn { to { opacity:1; } }
+
+        /* ========== SECTION COMMON ========== */
+        section { padding: 110px 0; }
+        .section-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 18px;
+        }
+        .section-label::before {
+            content:'';
+            display:block;
+            width:24px; height:1px;
+            background: var(--gold);
+        }
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(44px, 8vw, 76px);
+            font-weight: 700;
+            line-height: 1.0;
+            letter-spacing: -1px;
+            color: var(--white);
+            margin-bottom: 20px;
+        }
+        .section-desc {
+            font-size: 15px;
+            color: var(--dim);
+            max-width: 540px;
+            line-height: 1.8;
+        }
+
+        /* ========== MARQUEE BAND ========== */
+        .marquee-band {
+            background: var(--gold);
+            overflow: hidden;
+            padding: 14px 0;
+            user-select: none;
+        }
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marquee 28s linear infinite;
+        }
+        .marquee-track span {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--bg);
+            padding: 0 28px;
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+        .marquee-track span.dot { color: var(--red); font-style:normal; font-size: 10px; }
+        @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        /* ========== ABOUT ========== */
+        #about { background: var(--bg2); overflow: hidden; }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        .about-visual { position: relative; }
+        .about-img-wrap {
+            position: relative;
+            overflow: hidden;
+        }
+        .about-img-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border: 1px solid var(--border);
+            z-index: 1;
+            pointer-events: none;
+        }
+        .about-img-wrap img {
+            width: 100%;
+            aspect-ratio: 4/5;
+            object-fit: cover;
+            display: block;
+            filter: grayscale(80%) contrast(1.1);
+            transition: filter 1s var(--ease), transform 1s var(--ease);
+        }
+        .about-img-wrap:hover img {
+            filter: grayscale(0%) contrast(1.05);
+            transform: scale(1.04);
+        }
+        .about-badge {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            width: 120px; height: 120px;
+            background: var(--red);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            z-index: 2;
+            clip-path: polygon(15px 0%, 100% 0%, calc(100% - 15px) 100%, 0% 100%);
+        }
+        .about-badge span:first-child {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 32px;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1;
+        }
+        .about-badge span:last-child {
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,.75);
+        }
+        .about-corner {
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            width: 80px; height: 80px;
+            border-top: 2px solid var(--gold);
+            border-left: 2px solid var(--gold);
+            pointer-events: none;
+        }
+        .about-text {}
+        .about-text .section-title { color: var(--gold); }
+        .about-text p {
+            color: var(--dim);
+            font-size: 15px;
+            line-height: 1.9;
+            margin-bottom: 20px;
+        }
+        .about-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 22px;
+            color: var(--red-light);
+            border-left: 3px solid var(--red);
+            padding-left: 20px;
+            margin: 32px 0;
+            line-height: 1.5;
+        }
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border);
+            margin-top: 40px;
+        }
+        .about-stat {
+            background: var(--bg2);
+            padding: 22px 16px;
+            text-align: center;
+        }
+        .about-stat .num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1;
+        }
+        .about-stat .lbl {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--dim2);
+            margin-top: 4px;
+        }
+
+        /* ========== MENU ========== */
+        #menu { background: var(--bg); }
+        .menu-header { text-align: center; margin-bottom: 60px; }
+        .menu-header .section-desc { margin: 0 auto; }
+        .menu-header .section-label { justify-content: center; }
+
+        .menu-filters {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            margin-bottom: 56px;
+            flex-wrap: wrap;
+            background: rgba(255,255,255,.03);
+            border: 1px solid var(--border);
+            padding: 6px;
+            max-width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .filter-btn {
+            padding: 10px 26px;
+            background: transparent;
+            color: var(--dim);
+            border: none;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: 'DM Sans', sans-serif;
+            transition: color .3s, background .3s;
+            position: relative;
+        }
+        .filter-btn.active {
+            background: var(--gold);
+            color: var(--bg);
+        }
+        .filter-btn:not(.active):hover { color: var(--gold); }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2px;
+        }
+        .menu-card {
+            background: var(--bg3);
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: transform .5s var(--ease);
+        }
+        .menu-card:hover { transform: translateY(-6px); z-index: 1; }
+        .menu-card.hidden { display: none; }
+        .card-img {
+            height: 220px;
+            overflow: hidden;
+            background: var(--bg2);
+        }
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .8s var(--ease), filter .8s;
+            filter: brightness(.9);
+        }
+        .menu-card:hover .card-img img { transform: scale(1.1); filter: brightness(1); }
+        .card-tag {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: var(--red);
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+        }
+        .card-new {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: var(--gold);
+            color: var(--bg);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+        }
+        .card-body { padding: 22px 22px 26px; }
+        .card-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--gold);
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+        .card-desc {
+            font-size: 12px;
+            color: var(--dim2);
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        .card-price {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--white);
+        }
+        .card-price span { font-size: 12px; color: var(--dim2); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+        .card-add {
+            width: 36px; height: 36px;
+            background: var(--red);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .3s, transform .3s;
+        }
+        .card-add:hover { background: var(--red-light); transform: rotate(90deg); }
+
+        /* ========== SPECIALS ========== */
+        #specials {
+            background: var(--bg2);
+            position: relative;
+            overflow: hidden;
+        }
+        #specials::before {
+            content:'';
+            position:absolute;
+            top:-200px; right:-200px;
+            width:600px; height:600px;
+            background: radial-gradient(circle, rgba(197,48,48,.08) 0%, transparent 70%);
+            pointer-events:none;
+        }
+        .specials-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 2px;
+        }
+        .special-feature {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .special-feature img {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+            filter: brightness(.75);
+            transition: filter .8s, transform .8s var(--ease);
+        }
+        .special-feature:hover img { filter: brightness(.9); transform: scale(1.04); }
+        .special-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(5,5,5,.9) 30%, transparent 70%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 36px;
+        }
+        .special-label {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+        .special-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--white);
+            line-height: 1.1;
+            margin-bottom: 10px;
+        }
+        .special-price {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--red-light);
+        }
+        .specials-side {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .special-small {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .special-small img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(.7);
+            transition: filter .8s, transform .8s var(--ease);
+        }
+        .special-small:hover img { filter: brightness(.9); transform: scale(1.06); }
+        .special-small .special-overlay {
+            padding: 24px;
+        }
+        .special-small .special-title { font-size: 24px; }
+        .special-small .special-price { font-size: 20px; }
+
+        /* ========== GALLERY ========== */
+        #gallery { background: var(--bg); }
+        .gallery-header { margin-bottom: 50px; }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: auto;
+            gap: 4px;
+        }
+        .gallery-item {
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+        .gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+        .gallery-item:nth-child(4) { grid-column: span 2; }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            min-height: 200px;
+            object-fit: cover;
+            filter: grayscale(30%);
+            transition: transform .8s var(--ease), filter .8s;
+        }
+        .gallery-item:hover img { transform: scale(1.08); filter: grayscale(0%); }
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(5,5,5,.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity .4s;
+        }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .gallery-overlay i { font-size: 24px; color: var(--gold); }
+
+        /* Lightbox */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.95);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        #lightbox.open { display:flex; }
+        #lightbox img {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+            border: 1px solid var(--border);
+        }
+        #lightbox-close {
+            position: absolute;
+            top: 24px;
+            right: 28px;
+            background: none;
+            border: none;
+            color: var(--gold);
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        /* ========== COUNTER ========== */
+        #counter-section {
+            background: linear-gradient(135deg, rgba(197,48,48,.12) 0%, rgba(201,168,76,.06) 100%),
+                        var(--bg2);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 80px 0;
+        }
+        .counters-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: var(--border);
+        }
+        .counter-item {
+            background: var(--bg2);
+            padding: 44px 24px;
+            text-align: center;
+        }
+        .counter-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 60px;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1;
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 4px;
+        }
+        .counter-num sup {
+            font-size: 28px;
+            color: var(--red-light);
+        }
+        .counter-label {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--dim2);
+            margin-top: 10px;
+        }
+
+        /* ========== TESTIMONIALS ========== */
+        #testimonials { background: var(--bg); }
+        .testimonials-header { text-align: center; margin-bottom: 60px; }
+        .testimonials-header .section-label { justify-content: center; }
+        .testimonials-header .section-desc { margin: 0 auto; }
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+        }
+        .testimonial-card {
+            background: var(--bg3);
+            padding: 38px 34px;
+            position: relative;
+            border-top: 2px solid transparent;
+            transition: border-color .4s, background .4s;
+        }
+        .testimonial-card:hover {
+            background: rgba(201,168,76,.04);
+            border-color: var(--gold);
+        }
+        .t-stars {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 22px;
+        }
+        .t-stars i { color: var(--gold); font-size: 13px; }
+        .t-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 19px;
+            font-weight: 400;
+            color: var(--dim);
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+        .t-author {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .t-avatar {
+            width: 46px; height: 46px;
+            border-radius: 50%;
+            background: var(--bg2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gold);
+            border: 1px solid var(--border);
+        }
+        .t-name { font-size: 14px; font-weight: 600; color: var(--white); }
+        .t-city { font-size: 11px; color: var(--dim2); margin-top: 2px; }
+        .t-quote-mark {
+            position: absolute;
+            top: 28px;
+            right: 28px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 80px;
+            font-weight: 700;
+            color: rgba(201,168,76,.07);
+            line-height: 1;
+        }
+
+        /* ========== RESERVATION ========== */
+        #reservation { background: var(--bg2); }
+        .reservation-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 80px;
+            align-items: start;
+        }
+        .reservation-info {}
+        .reservation-info .section-title { color: var(--gold); }
+        .reservation-info p {
+            color: var(--dim);
+            font-size: 15px;
+            line-height: 1.8;
+            margin-bottom: 40px;
+        }
+        .info-list { display: flex; flex-direction: column; gap: 22px; }
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid var(--border);
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-icon {
+            width: 40px; height: 40px;
+            background: rgba(197,48,48,.12);
+            border: 1px solid rgba(197,48,48,.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .info-icon i { color: var(--red-light); font-size: 14px; }
+        .info-text p:first-child {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--dim2);
+            margin-bottom: 4px;
+        }
+        .info-text p:last-child { font-size: 14px; color: var(--white); }
+
+        /* Form */
+        .res-form { }
+        .form-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 28px;
+            color: var(--white);
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+        .form-field { margin-bottom: 28px; }
+        .form-field.full { grid-column: span 2; }
+        .form-field label {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            width: 100%;
+            background: rgba(255,255,255,.03);
+            border: 1px solid var(--border);
+            border-radius: 0;
+            color: var(--white);
+            padding: 13px 16px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            transition: border-color .3s, background .3s;
+            appearance: none;
+        }
+        .form-field input::placeholder,
+        .form-field textarea::placeholder { color: var(--dim2); }
+        .form-field input:focus,
+        .form-field select:focus,
+        .form-field textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            background: rgba(201,168,76,.04);
+        }
+        .form-field select option { background: var(--bg3); color: var(--white); }
+        .form-field textarea { resize: vertical; min-height: 100px; }
+        .form-submit {
+            grid-column: span 2;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .form-submit .btn { flex: 1; justify-content: center; }
+        #form-msg {
+            font-size: 13px;
+            padding: 10px 16px;
+            border: 1px solid;
+            display: none;
+        }
+        #form-msg.success { border-color: #22c55e; color: #22c55e; background: rgba(34,197,94,.06); }
+        #form-msg.error { border-color: var(--red); color: var(--red-light); background: rgba(197,48,48,.06); }
+
+        /* ========== MAP ========== */
+        #location { background: var(--bg); padding: 0; }
+        .map-wrapper {
+            position: relative;
+            height: 380px;
+            overflow: hidden;
+        }
+        .map-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            filter: grayscale(100%) invert(92%) contrast(83%);
+        }
+        .map-overlay-card {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(5,5,5,.92);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            padding: 28px 36px;
+            text-align: center;
+            min-width: 280px;
+        }
+        .map-overlay-card .logo { font-size: 22px; display: block; margin-bottom: 10px; }
+        .map-address { font-size: 13px; color: var(--dim); line-height: 1.6; }
+        .map-phone { display: block; margin-top: 10px; font-size: 15px; font-weight: 600; color: var(--gold); text-decoration: none; }
+
+        /* ========== FOOTER ========== */
+        footer {
+            background: var(--bg);
+            border-top: 1px solid var(--border);
+            padding: 70px 0 36px;
+        }
+        .footer-top {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 48px;
+            padding-bottom: 50px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 36px;
+        }
+        .footer-brand {}
+        .footer-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 30px;
+            color: var(--gold);
+            letter-spacing: 5px;
+            display: block;
+            margin-bottom: 16px;
+            text-decoration: none;
+        }
+        .footer-logo span { color: var(--red-light); }
+        .footer-brand p {
+            font-size: 13px;
+            color: var(--dim2);
+            line-height: 1.8;
+            margin-bottom: 24px;
+        }
+        .social-row {
+            display: flex;
+            gap: 10px;
+        }
+        .social-btn {
+            width: 38px; height: 38px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--dim2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            text-decoration: none;
+            transition: border-color .3s, color .3s, background .3s;
+        }
+        .social-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,.08); }
+
+        .footer-col h4 {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 22px;
+        }
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .footer-links a {
+            font-size: 13px;
+            color: var(--dim2);
+            text-decoration: none;
+            transition: color .3s, padding-left .3s;
+        }
+        .footer-links a:hover { color: var(--gold); padding-left: 6px; }
+
+        .footer-hours { display: flex; flex-direction: column; gap: 10px; }
+        .hour-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim2); }
+        .hour-row span:last-child { color: var(--white); }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .footer-bottom p { font-size: 12px; color: var(--dim2); }
+        .footer-bottom p span { color: var(--gold); }
+
+        /* ========== BACK TO TOP ========== */
+        #back-top {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 46px; height: 46px;
+            background: var(--gold);
+            color: var(--bg);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity .4s, transform .4s, background .3s;
+            z-index: 500;
+            clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+        }
+        #back-top.visible { opacity:1; transform: translateY(0); }
+        #back-top:hover { background: var(--gold-light); }
+
+        /* ========== TOAST ========== */
+        #toast {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            color: var(--white);
+            padding: 14px 28px;
+            font-size: 13px;
+            z-index: 9999;
+            transition: transform .5s var(--ease-out);
+            white-space: nowrap;
+            border-left: 3px solid var(--gold);
+        }
+        #toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* ========== REVEAL ANIMATIONS ========== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity .9s var(--ease-out), transform .9s var(--ease-out);
+        }
+        .reveal.visible { opacity:1; transform: translateY(0); }
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: opacity .9s var(--ease-out), transform .9s var(--ease-out);
+        }
+        .reveal-left.visible { opacity:1; transform: translateX(0); }
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: opacity .9s var(--ease-out), transform .9s var(--ease-out);
+        }
+        .reveal-right.visible { opacity:1; transform: translateX(0); }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1024px) {
+            .about-grid { grid-template-columns: 1fr; gap: 50px; }
+            .about-img-wrap img { aspect-ratio: 16/9; }
+            .specials-grid { grid-template-columns: 1fr; }
+            .special-feature img { height: 360px; }
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+            .gallery-item:nth-child(1) { grid-column: span 2; }
+            .gallery-item:nth-child(4) { grid-column: span 1; }
+            .testimonials-grid { grid-template-columns: 1fr 1fr; }
+            .reservation-layout { grid-template-columns: 1fr; gap: 50px; }
+            .footer-top { grid-template-columns: 1fr 1fr; gap: 36px; }
+            .counters-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .nav-links, .nav-cta { display: none; }
+            .hamburger { display: flex; }
+            section { padding: 80px 0; }
+            .about-stats { grid-template-columns: 1fr 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-field.full { grid-column: span 1; }
+            .form-submit { grid-column: span 1; flex-direction: column; }
+            .gallery-grid { grid-template-columns: 1fr 1fr; }
+            .gallery-item:nth-child(1) { grid-column: span 2; }
+            .gallery-item:nth-child(4) { grid-column: span 2; }
+            .testimonials-grid { grid-template-columns: 1fr; }
+            .footer-top { grid-template-columns: 1fr; }
+            .footer-bottom { flex-direction: column; text-align: center; }
+            .hero-title { letter-spacing: -1px; }
+            .counters-grid { grid-template-columns: repeat(2, 1fr); }
+            .map-overlay-card { position: relative; top: auto; left: auto; transform: none; margin: 0; border: none; border-top: 1px solid var(--border); }
+        }
+        @media (max-width: 480px) {
+            .menu-grid { grid-template-columns: 1fr; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .gallery-item:nth-child(1), .gallery-item:nth-child(4) { grid-column: span 1; }
+            .about-stats { grid-template-columns: repeat(3, 1fr); }
+        }
+        /* WhatsApp button pulse */
+        #form-submit-btn { transition: transform .3s, box-shadow .3s, background .3s; }
+        #form-submit-btn:hover { box-shadow: 0 12px 40px rgba(37,211,102,.4) !important; }
+        #form-submit-btn .fab { color: #fff; }
+
+        /* Our note field highlight */
+        #fournote {
+            border-color: rgba(201,168,76,0.4) !important;
+            background: rgba(201,168,76,0.04) !important;
+        }
+        #fournote:focus { border-color: var(--gold) !important; box-shadow: 0 0 0 3px rgba(201,168,76,0.12); }
+    </style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- PRELOADER -->
+<div id="preloader">
+    <div class="preloader-petals" id="petals"></div>
+    <div class="preloader-inner">
+        <div class="preloader-logo">Sakura</div>
+        <div class="preloader-line"></div>
+    </div>
+</div>
+
+<!-- BACK TO TOP -->
+<button id="back-top" aria-label="Yuxarı qayıt"><i class="fas fa-arrow-up"></i></button>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+    <button id="lightbox-close"><i class="fas fa-times"></i></button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+    <div class="container">
+        <a href="#hero" class="logo">Sakura <span>·</span> Sushi</a>
+        <ul class="nav-links">
+            <li><a href="#about">Haqqımızda</a></li>
+            <li><a href="#menu">Menyu</a></li>
+            <li><a href="#gallery">Qalereya</a></li>
+            <li><a href="#testimonials">Rəylər</a></li>
+            <li><a href="#location">Ünvan</a></li>
+        </ul>
+        <a href="#reservation" class="nav-cta"><i class="fab fa-whatsapp" style="margin-right:6px;"></i>Masa Sifariş Et</a>
+        <button class="hamburger" id="hamburger" aria-label="Menyu">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobile-nav">
+    <a href="#about" class="mob-link">Haqqımızda</a>
+    <a href="#menu" class="mob-link">Menyu</a>
+    <a href="#specials" class="mob-link">Xüsusi Təkliflər</a>
+    <a href="#gallery" class="mob-link">Qalereya</a>
+    <a href="#testimonials" class="mob-link">Rəylər</a>
+    <a href="#reservation" class="mob-link">Rezervasiya</a>
+    <a href="#location" class="mob-link">Ünvan</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-noise"></div>
+    <div class="hero-content">
+        <div class="hero-tag">Sumqayıt № 1 Yapon Restoranı</div>
+        <h1 class="hero-title">
+            <span>Authentic</span>
+            Sakura
+            <em>Sushi</em>
+        </h1>
+        <p class="hero-sub">Hər tikə — bir sənət əsəri. Hər an — unudulmaz.</p>
+        <div class="hero-buttons">
+            <a href="#menu" class="btn btn-red"><i class="fas fa-utensils"></i> Menyuya Bax</a>
+            <a href="#reservation" class="btn btn-outline"><i class="fas fa-calendar-alt"></i> Masa Sifariş Et</a>
+        </div>
+    </div>
+    <div class="hero-scroll">
+        <div class="scroll-line"></div>
+        <span>Kəşf Et</span>
+    </div>
+</section>
+
+    <div class="marquee-band">
+    <div class="marquee-track">
+        <span>Tazə Sake</span><span class="dot">✦</span>
+        <span>Maki Rolları</span><span class="dot">✦</span>
+        <span>Dragon Roll</span><span class="dot">✦</span>
+        <span>Sashimi</span><span class="dot">✦</span>
+        <span>Nigiri</span><span class="dot">✦</span>
+        <span>Tempura</span><span class="dot">✦</span>
+        <span>Sumqayıt Sushi</span><span class="dot">✦</span>
+        <span>Tazə Sake</span><span class="dot">✦</span>
+        <span>Maki Rolları</span><span class="dot">✦</span>
+        <span>Dragon Roll</span><span class="dot">✦</span>
+        <span>Sashimi</span><span class="dot">✦</span>
+        <span>Nigiri</span><span class="dot">✦</span>
+        <span>Tempura</span><span class="dot">✦</span>
+        <span>Sumqayıt Sushi</span><span class="dot">✦</span>
+    </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+    <div class="container">
+        <div class="about-grid">
+            <div class="about-visual reveal-left">
+                <div class="about-corner"></div>
+                <div class="about-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=800&q=80" alt="Sushi ustası">
+                </div>
+                <div class="about-badge">
+                    <span>8+</span>
+                    <span>İl Təcrübə</span>
+                </div>
+            </div>
+            <div class="about-text reveal-right">
+                <span class="section-label">Bizim Hekayəmiz</span>
+                <h2 class="section-title">Sənət &amp;<br>Ləzzətin<br>Birliyi</h2>
+                <p>Sakura Sushi, 2016-cı ildən Sumqayıtın ürəyindən yapon mətbəxinin ən saf, ən authentic ləzzətlərini sizə çatdırır. Tokioda öyrənmiş baş aşpazımız hər günkü hazırlıq üçün yalnız ən təzə balığı, Yaponiyadan gətirilən spesial düyünü seçir.</p>
+                <p>Hər rolu bişirərkən, yalnız bir şeyi düşünürük: Sizin gülüşünüz. Çünki yemək, sadəcə ac qarın doyurmaq deyil — o, bir hiss, bir xatirə, bir an yaratmaqdır.</p>
+                <blockquote class="about-quote">
+                    "Ən yaxşı sushi o olur ki, yedikdən sonra göz yaşarır — amma sevincdən."
+                </blockquote>
+                <div class="about-stats">
+                    <div class="about-stat">
+                        <div class="num" data-count="12000">0</div>
+                        <div class="lbl">Xoşbəxt Müştəri</div>
+                    </div>
+                    <div class="about-stat">
+                        <div class="num" data-count="85">0</div>
+                        <div class="lbl">Menyu Növü</div>
+                    </div>
+                    <div class="about-stat">
+                        <div class="num" data-count="8">0</div>
+                        <div class="lbl">İl Təcrübə</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+    <div class="container">
+        <div class="menu-header reveal">
+            <span class="section-label">Dadlı Seçimlər</span>
+            <h2 class="section-title">Menyumuz</h2>
+            <p class="section-desc">Hər gün təzə hazırlanan, yalnız ən keyfiyyətli inqrediyentlərdən ibarət seçimlərimizlə tanış olun.</p>
+        </div>
+        <div class="menu-filters reveal">
+            <button class="filter-btn active" data-filter="all">Hamısı</button>
+            <button class="filter-btn" data-filter="roll">Rollar</button>
+            <button class="filter-btn" data-filter="sashimi">Sashimi</button>
+            <button class="filter-btn" data-filter="set">Setlər</button>
+            <button class="filter-btn" data-filter="soup">Şorbalar</button>
+            <button class="filter-btn" data-filter="drink">İçkilər</button>
+        </div>
+        <div class="menu-grid reveal" id="menu-grid">
+
+            <!-- ROLLS -->
+            <div class="menu-card" data-cat="roll">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1617196034183-421b4040ed20?w=700&q=90" alt="Dragon Roll">
+                    <div class="card-tag">Roll</div>
+                    <div class="card-new">Populyar</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-name">Dragon Roll</div>
+                    <div class="card-desc">Krevetka tempura, avokado, salatalıq, krem pendiri, unagi sousu</div>
+                    <div class="card-footer">
+                        <div class="card-price">12 <span>AZN</span></div>
+                        <button class="card-add" title="Səbətə əlavə et"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card" data-cat="roll">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1559410545-0bdcd187e0a6?w=700&q=90" alt="Philadelphia Roll">
+                    <div class="card-tag">Roll</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-name">Philadelphia Roll</div>
+                    <div class="card-desc">Qızardılmamış somon, krem pendiri, salatalıq, limon qabığı</div>
+                    <div class="card-footer">
+                        <div class="card-price">10 <span>AZN</span></div>
+                        <button class="card-add"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card" data-cat="roll">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=700&q=90" alt="Sakura Roll">
+                    <div class="card-tag">Roll</div>
+                    <div class="card-new">Yeni</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-name">Sakura Special Roll</div>
+                    <div class="card-desc">Tuna, somon, balıq kürüsü, avokado, spesial Sakura sousu</div>
+                    <div class="card-footer">
+                        <div class="card-price">15 <span>AZN</span></div>
+                        <button class="card-add"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card" data-cat="roll">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1617196034738-26252c2d1f0d?w=700&q=90" alt="Spicy Tuna Roll">
+                    <div class="card-tag">Roll</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-name">Spicy Tuna Roll</div>
+                    <div class="card-desc">Tuna, avokado, salatalıq, sriracha mayonezi, yaki sousu</div>
+                    <div class="card-footer">
+                        <div class="card-price">11 <span>AZN</span></div>
+                        <button class="card-add"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SASHIMI -->
+            <div class="menu-card" data-cat="sashimi">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1562802378-063ec186a863?w=700&q=90" alt="Somon Sashimi">
+                    <div class="card-tag">Sashimi</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-name">Somon Sashimi</div>
+                    <div class="card-desc">8 dilim, wasabi, zəncəfil turşusu, soya sousu ilə</div>
+                    <div class="card-footer">
+                        <div class="card-price">14 <span>AZN</span></div>
+                        <button class="card-add"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card" data-cat="sashimi">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=700&q=90" alt="Tuna Sashimi">
+                    <div class="card-tag">Sashimi</div>
+                    <div class="card-new">Premium</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-name">Tuna Sashimi</div>
+                    <div class="card-desc">6 dilim bluefin tuna, ponzu sousu, turp rendeçi ilə</div>
+                    <div class="card-footer">
+                        <div class="card-price">18 <span>AZN</span></div>
+                        <button class="card-add"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETS -->
+            <div class="menu-card" data-cat="set">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?w=700&q=90" alt="Sakura Seti">
+                    <div class="card-tag">Set</div>
+                    <div class="card-new">Ən Sevilən</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-name">Sakura Seti (2 nəfər)</div>
+                    <div class="card-desc">Dragon Roll, Philadelphia, Somon Nigiri x4, Miso şorba, Edamame</div>
+                    <div class="card-footer">
+                        <div class="card-price">38 <span>AZN</span></div>
+                        <button class="card-add"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card" data-cat="set">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=700&q=90" alt="Sashimi Seti">
+                    <div class="card-tag">Set</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-name">Sashimi Delikates Seti</div>
+                    <div class="card-desc">Somon, tuna, hamachi, oktyapod — 18 dilim premium sashimi</div>
+                    <div class="card-footer">
+                        <div class="card-price">52 <span>AZN</span></div>
+                        <button class="card-add"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SOUPS -->
+            <div class="menu-card" data-cat="soup">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=700&q=90" alt="Miso Şorba">
+                                      <div class="card-tag">Şorba</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-name">Miso Şorba</div>
+                    <div class="card-desc">Ənənəvi yapon miso pastası, tofu, dəniz yosunu, yaşıl soğan</div>
+                    <div class="card-footer">
+                        <div class="card-price">5 <span>AZN</span></div>
+                        <button class="card-add"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card" data-cat="soup">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700&q=90" alt="Ramen">
+                    <div class="card-tag">Şorba</div>
+                    <div class="card-new">Yeni</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-name">Tonkotsu Ramen</div>
+                    <div class="card-desc">Donuz sümüyü bulyonu, ramen əriştəsi, chashu ət, yumurta, nori</div>
+                    <div class="card-footer">
+                        <div class="card-price">12 <span>AZN</span></div>
+                        <button class="card-add"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DRINKS -->
+            <div class="menu-card" data-cat="drink">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=700&q=90" alt="Sake">
+                    <div class="card-tag">İçki</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-name">Isti Sake (180ml)</div>
+                    <div class="card-desc">İmport edilmiş yapon düyü arağı, ənənəvi isitmə üsulu ilə</div>
+                    <div class="card-footer">
+                        <div class="card-price">9 <span>AZN</span></div>
+                        <button class="card-add"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card" data-cat="drink">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=700&q=90" alt="Matcha">
+                    <div class="card-tag">İçki</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-name">Matcha Latte</div>
+                    <div class="card-desc">Seremonial grade matcha, tam yağlı süd, az şəkər seçimi mövcuddur</div>
+                    <div class="card-footer">
+                        <div class="card-price">6 <span>AZN</span></div>
+                        <button class="card-add"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- SPECIALS -->
+<section id="specials">
+    <div class="container">
+        <div class="section-header reveal" style="text-align:left; margin-bottom:40px;">
+            <span class="section-label">Bu Həftənin Ulduzları</span>
+            <h2 class="section-title">Xüsusi<br><em style="font-style:italic; color:var(--red-light);">Təkliflər</em></h2>
+        </div>
+        <div class="specials-grid reveal">
+            <div class="special-feature">
+                <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?w=1000&q=90" alt="Chef's Special">
+                <div class="special-overlay">
+                    <div class="special-label">Aşpaz Seçimi — Bu Həftəlik</div>
+                    <div class="special-title">Omakase<br>Menyu Seti</div>
+                    <div class="special-price">68 AZN <span style="font-size:14px; color:var(--dim); font-family:'DM Sans',sans-serif;">/ nəfər</span></div>
+                </div>
+            </div>
+            <div class="specials-side">
+                <div class="special-small">
+                    <img src="https://images.unsplash.com/photo-1562802378-063ec186a863?w=700&q=90" alt="Tuna">
+                    <div class="special-overlay">
+                        <div class="special-label">Axşam Xüsusisi</div>
+                        <div class="special-title">Bluefin<br>Tuna Sashimi</div>
+                        <div class="special-price">22 AZN</div>
+                    </div>
+                </div>
+                <div class="special-small">
+                    <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=700&q=90" alt="Cocktail">
+                    <div class="special-overlay">
+                        <div class="special-label">İçki Xüsusisi</div>
+                        <div class="special-title">Sakura<br>Kokteyli</div>
+                        <div class="special-price">8 AZN</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+    <div class="container">
+        <div class="gallery-header reveal" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+            <div>
+                <span class="section-label">Vizual Dünya</span>
+                <h2 class="section-title">Qalereya</h2>
+            </div>
+            <p class="section-desc" style="max-width:340px; font-size:14px;">Restoranımızın atmosferi, menyumuz və xüsusi anlardan seçmələr.</p>
+        </div>
+        <div class="gallery-grid reveal" id="gallery-grid">
+            <div class="gallery-item" data-src="https://images.unsplash.com/photo-1617196034183-421b4040ed20?w=1400&q=92">
+                <img src="https://images.unsplash.com/photo-1617196034183-421b4040ed20?w=900&q=85" alt="Sushi panosu" loading="lazy">
+                <div class="gallery-overlay"><i class="fas fa-expand"></i></div>
+            </div>
+            <div class="gallery-item" data-src="https://images.unsplash.com/photo-1562802378-063ec186a863?w=1400&q=92">
+                <img src="https://images.unsplash.com/photo-1562802378-063ec186a863?w=700&q=85" alt="Sashimi" loading="lazy">
+                <div class="gallery-overlay"><i class="fas fa-expand"></i></div>
+            </div>
+            <div class="gallery-item" data-src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=1400&q=92">
+                <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=700&q=85" alt="Aşpaz" loading="lazy">
+                <div class="gallery-overlay"><i class="fas fa-expand"></i></div>
+            </div>
+            <div class="gallery-item" data-src="https://images.unsplash.com/photo-1553621042-f6e147245754?w=1400&q=92">
+                <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?w=900&q=85" alt="Sushi seti" loading="lazy">
+                <div class="gallery-overlay"><i class="fas fa-expand"></i></div>
+            </div>
+            <div class="gallery-item" data-src="https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=1400&q=92">
+                <img src="https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=700&q=85" alt="Roll hazırlığı" loading="lazy">
+                <div class="gallery-overlay"><i class="fas fa-expand"></i></div>
+            </div>
+            <div class="gallery-item" data-src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=1400&q=92">
+                <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=700&q=85" alt="İçkilər" loading="lazy">
+                <div class="gallery-overlay"><i class="fas fa-expand"></i></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- COUNTER -->
+<div id="counter-section">
+    <div class="container">
+        <div class="counters-grid">
+            <div class="counter-item reveal">
+                <div class="counter-num"><span class="count" data-target="12000">0</span><sup>+</sup></div>
+                <div class="counter-label">Xoşbəxt Müştəri</div>
+            </div>
+            <div class="counter-item reveal">
+                <div class="counter-num"><span class="count" data-target="85">0</span></div>
+                <div class="counter-label">Menyu Növü</div>
+            </div>
+            <div class="counter-item reveal">
+                <div class="counter-num"><span class="count" data-target="8">0</span><sup>+</sup></div>
+                <div class="counter-label">İl Təcrübə</div>
+            </div>
+            <div class="counter-item reveal">
+                <div class="counter-num"><span class="count" data-target="4.9">0</span><sup>★</sup></div>
+                <div class="counter-label">Müştəri Reytinqi</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+    <div class="container">
+        <div class="testimonials-header reveal">
+            <span class="section-label">Müştəri Rəyləri</span>
+            <h2 class="section-title">Onlar Nə Deyir?</h2>
+            <p class="section-desc">Hər xoşbəxt müştəri bizimlə böyük bir ailənin üzvüdür.</p>
+        </div>
+        <div class="testimonials-grid reveal">
+            <div class="testimonial-card">
+                <div class="t-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                <p class="t-text">"Sumqayıtda bu keyfiyyətdə yapon yeməyi olacağını ağlıma belə gətirməzdim. Dragon Roll'u yediyim an hər şeyi unutdum. Mütləq yenidən gələcəm."</p>
+                <div class="t-author">
+                    <div class="t-avatar">Lə</div>
+                    <div>
+                        <div class="t-name">Ləman Hüseynova</div>
+                        <div class="t-city">Sumqayıt</div>
+                    </div>
+                </div>
+                <div class="t-quote-mark">"</div>
+            </div>
+            <div class="testimonial-card">
+                <div class="t-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                <p class="t-text">"İnteryer ayrıca bir zövqdür, amma əsl sürpriz yeməyin özü oldu. Omakase setini sifariş etdim — indiyə qədər dadmadığım ləzzətlər. Bakıdan xüsusi gəlmək olar."</p>
+                <div class="t-author">
+                    <div class="t-avatar">Rü</div>
+                    <div>
+                        <div class="t-name">Rüfət Əliyev</div>
+                        <div class="t-city">Bakı</div>
+                    </div>
+                </div>
+                <div class="t-quote-mark">"</div>
+            </div>
+            <div class="testimonial-card">
+                <div class="t-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                <p class="t-text">"Qızımın ad gününü burada keçirdik. Hər şey — yemək, servis, atmosfer — gözlədiyimizdən çox yaxşı idi. Personal mehriban, sürətli. Hamıya ürəkdən tövsiyə edirəm."</p>
+                <div class="t-author">
+                    <div class="t-avatar">Nə</div>
+                    <div>
+                        <div class="t-name">Nərmin Quliyeva</div>
+                        <div class="t-city">Sumqayıt</div>
+                    </div>
+                </div>
+                <div class="t-quote-mark">"</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- RESERVATION -->
+<section id="reservation">
+    <div class="container">
+        <div class="reservation-layout">
+            <div class="reveal-left">
+                <span class="section-label">Rezervasiya</span>
+                <h2 class="section-title">Masanızı<br>Sifariş Edin</h2>
+                <p>Sahələri doldurun, WhatsApp düyməsini basın — sifariş bilavasitə bizə çatır.</p>
+                <div class="info-list">
+                    <div class="info-row">
+                        <div class="info-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div class="info-text">
+                            <p>Ünvanımız</p>
+                            <p>Əliağa Vahid küç. 12, Sumqayıt, Azərbaycan</p>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-icon"><i class="fas fa-clock"></i></div>
+                        <div class="info-text">
+                            <p>İş Saatları</p>
+                            <p>B.e–C: 12:00–23:00 &nbsp;|&nbsp; Ş–B: 12:00–00:00</p>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-icon"><i class="fas fa-phone-alt"></i></div>
+                        <div class="info-text">
+                            <p>Telefon</p>
+                            <p>+994 10 555 12 34</p>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-icon"><i class="fas fa-instagram"></i></div>
+                        <div class="info-text">
+                            <p>Instagram</p>
+                            <p>@sakurasushi.sumqayit</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal-right">
+                <div class="form-title">Sifariş Formu <span style="font-size:13px; color:var(--dim2); font-family:'DM Sans',sans-serif; font-weight:400; margin-left:4px;">→ WhatsApp ilə göndərilir</span></div>
+                <div class="form-grid" id="res-form">
+                    <div class="form-field">
+                        <label for="fname">Ad Soyad</label>
+                        <input type="text" id="fname" placeholder="Məsələn: Ləman Hüseynova">
+                    </div>
+                    <div class="form-field">
+                        <label for="fphone">Telefon</label>
+                        <input type="tel" id="fphone" placeholder="+994 50 xxx xx xx">
+                    </div>
+                    <div class="form-field">
+                        <label for="fdate">Tarix</label>
+                        <input type="date" id="fdate">
+                    </div>
+                    <div class="form-field">
+                        <label for="ftime">Saat</label>
+                        <input type="time" id="ftime" min="12:00" max="23:00">
+                    </div>
+                    <div class="form-field">
+                        <label for="fguests">Qonaq Sayı</label>
+                        <select id="fguests">
+                            <option value="">Seçin</option>
+                            <option value="1">1 nəfər</option>
+                            <option value="2">2 nəfər</option>
+                            <option value="3">3 nəfər</option>
+                            <option value="4">4 nəfər</option>
+                            <option value="5">5 nəfər</option>
+                            <option value="6+">6+ nəfər</option>
+                        </select>
+                    </div>
+                  <div class="form-field">
+                        <label for="foccasion">Mərasim (ixtiyari)</label>
+                        <select id="foccasion">
+                            <option value="">Seçin</option>
+                            <option value="birthday">Ad günü</option>
+                            <option value="anniversary">İlk tarix/Yıldönümü</option>
+                            <option value="business">İş görüşməsi</option>
+                            <option value="other">Digər</option>
+                        </select>
+                    </div>
+                    <div class="form-field full">
+                        <label for="fnotes">Xüsusi İstəkləriniz (ixtiyari)</label>
+                        <textarea id="fnotes" placeholder="Allergiya, xüsusi istək, doğum günü sürprizi..."></textarea>
+                    </div>
+                    <div class="form-field full">
+                        <label for="fournote" style="color:var(--gold);">📝 Əlavə Qeydimiz (restoranın qeydi)</label>
+                        <textarea id="fournote" placeholder="Məs: Stol 5 ayrılıb, masa pəncərə yanındadır..."></textarea>
+                    </div>
+                    <div class="form-submit">
+                        <button class="btn btn-red" id="form-submit-btn" style="width:100%; justify-content:center;">
+                            <i class="fab fa-whatsapp" style="font-size:18px;"></i> WhatsApp ilə Sifariş Göndər
+                        </button>
+                    </div>
+                    <div id="form-msg" style="grid-column:span 2;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MAP -->
+<div id="location">
+    <div class="map-wrapper">
+        <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d12172.654!2d49.6324!3d40.5849!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40395d56c76ef855%3A0x2fc4a4cac6e56e84!2sSumqay%C4%B1t!5e0!3m2!1saz!2saz!4v1700000000000"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Sakura Sushi Yeri"
+        ></iframe>
+        <div class="map-overlay-card">
+            <span class="logo">Sakura <span>·</span> Sushi</span>
+            <div class="map-address">Əliağa Vahid küç. 12<br>Sumqayıt, Azərbaycan</div>
+            <a href="tel:+994105551234" class="map-phone"><i class="fas fa-phone-alt" style="margin-right:6px;"></i>+994 10 555 12 34</a>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <a href="#hero" class="footer-logo">Sakura <span>·</span> Sushi</a>
+                <p>Sumqayıtın ürəyindən sizə authentic yapon ləzzəti. Hər gün əllə hazırlanan, hər tikəsi sənət olan menyumuzla tanış olun.</p>
+                <div class="social-row">
+                    <a href="#" class="social-btn" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-btn" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-btn" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                    <a href="#" class="social-btn" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Keçidlər</h4>
+                <ul class="footer-links">
+                    <li><a href="#about">Haqqımızda</a></li>
+                    <li><a href="#menu">Menyu</a></li>
+                    <li><a href="#specials">Xüsusi Təkliflər</a></li>
+                    <li><a href="#gallery">Qalereya</a></li>
+                    <li><a href="#testimonials">Rəylər</a></li>
+                    <li><a href="#reservation">Rezervasiya</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Menyu Növləri</h4>
+                <ul class="footer-links">
+                    <li><a href="#menu">Rollar</a></li>
+                    <li><a href="#menu">Sashimi</a></li>
+                    <li><a href="#menu">Nigiri</a></li>
+                    <li><a href="#menu">Setlər</a></li>
+                    <li><a href="#menu">Şorbalar</a></li>
+                    <li><a href="#menu">İçkilər</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>İş Saatları</h4>
+                <div class="footer-hours">
+                    <div class="hour-row"><span>Bazar ertəsi</span><span>12:00–23:00</span></div>
+                    <div class="hour-row"><span>Çərşənbə</span><span>12:00–23:00</span></div>
+                    <div class="hour-row"><span>Cümə</span><span>12:00–00:00</span></div>
+                    <div class="hour-row"><span>Şənbə</span><span>12:00–00:00</span></div>
+                    <div class="hour-row"><span>Bazar</span><span>13:00–23:00</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 <span>Sakura Sushi</span>. Bütün hüquqlar qorunur. Sumqayıt, Azərbaycan.</p>
+            <p>Sevgi ilə hazırlandı <span>♥</span></p>
+        </div>
+    </div>
+</footer>
+
+<!-- ========== SCRIPTS ========== -->
+<script>
+(function(){
+    'use strict';
+
+    /* ─── PRELOADER ─── */
+    const preloader = document.getElementById('preloader');
+    const petalsContainer = document.getElementById('petals');
+
+    // Generate petals
+    for(let i = 0; i < 18; i++){
+        const p = document.createElement('div');
+        p.className = 'petal';
+        p.style.cssText = `
+            left: ${Math.random()*100}%;
+            animation-duration: ${3 + Math.random()*4}s;
+            animation-delay: ${Math.random()*3}s;
+            width: ${6 + Math.random()*8}px;
+            height: ${8 + Math.random()*10}px;
+            opacity: ${0.4 + Math.random()*.6};
+        `;
+        petalsContainer.appendChild(p);
+    }
+
+    window.addEventListener('load', () => {
+        setTimeout(() => preloader.classList.add('hidden'), 1800);
+    });
+
+    /* ─── CUSTOM CURSOR ─── */
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+    function animCursor(){
+        cursor.style.left = mx + 'px';
+        cursor.style.top = my + 'px';
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        ring.style.left = rx + 'px';
+        ring.style.top = ry + 'px';
+        requestAnimationFrame(animCursor);
+    }
+    animCursor();
+
+    // Hide on mobile
+    if('ontouchstart' in window){
+        cursor.style.display = 'none';
+        ring.style.display = 'none';
+    }
+
+    /* ─── NAVBAR SCROLL ─── */
+    const nav = document.getElementById('navbar');
+    function onScroll(){
+        nav.classList.toggle('scrolled', window.scrollY > 60);
+        document.getElementById('back-top').classList.toggle('visible', window.scrollY > 400);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    /* ─── BACK TO TOP ─── */
+    document.getElementById('back-top').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* ─── HAMBURGER / MOBILE NAV ─── */
+    const hamburger = document.getElementById('hamburger');
+    const mobileNav = document.getElementById('mobile-nav');
+
+    function toggleMobileNav(){
+        hamburger.classList.toggle('active');
+        mobileNav.classList.toggle('open');
+        document.body.style.overflow = mobileNav.classList.contains('open') ? 'hidden' : '';
+    }
+
+    hamburger.addEventListener('click', toggleMobileNav);
+
+    document.querySelectorAll('.mob-link').forEach(a => {
+        a.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            mobileNav.classList.remove('open');
+            document.body.style.overflow = '';
+        });
+    });
+
+    /* ─── MENU FILTER ─── */
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const menuCards = document.querySelectorAll('.menu-card');
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const filter = btn.dataset.filter;
+            menuCards.forEach(card => {
+                const match = filter === 'all' || card.dataset.cat === filter;
+                card.classList.toggle('hidden', !match);
+                if(match){
+                    card.style.animation = 'none';
+                    card.offsetHeight; // reflow
+                    card.style.animation = 'fadeInScale .5s ease-out both';
+                }
+            });
+        });
+    });
+
+    /* ─── ADD TO CART TOAST ─── */
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast(msg){
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    document.querySelectorAll('.card-add').forEach(btn => {
+        btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const name = btn.closest('.menu-card').querySelector('.card-name').textContent;
+            showToast(`✓ "${name}" səbətə əlavə edildi`);
+        });
+    });
+
+    /* ─── GALLERY LIGHTBOX ─── */
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+
+    document.querySelectorAll('.gallery-item').forEach(item => {
+        item.addEventListener('click', () => {
+            lbImg.src = item.dataset.src || item.querySelector('img').src;
+            lightbox.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        });
+    });
+
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', e => { if(e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') closeLightbox(); });
+
+    function closeLightbox(){
+        lightbox.classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    /* ─── SCROLL REVEAL ─── */
+    const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+    const revealObs = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+            if(en.isIntersecting){
+                en.target.classList.add('visible');
+                // Stagger children if needed
+                en.target.querySelectorAll('.menu-card, .testimonial-card, .counter-item').forEach((child, i) => {
+                    child.style.transitionDelay = (i * 0.08) + 's';
+                });
+            }
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    revealEls.forEach(el => revealObs.observe(el));
+
+    /* ─── COUNTERS ─── */
+    const counters = document.querySelectorAll('.count');
+    let counted = false;
+
+    const counterObs = new IntersectionObserver(entries => {
+        if(entries[0].isIntersecting && !counted){
+            counted = true;
+            counters.forEach(el => {
+                const target = parseFloat(el.dataset.target);
+                const isDecimal = target % 1 !== 0;
+                const duration = 2000;
+                const step = 16;
+                const steps = duration / step;
+                const increment = target / steps;
+                let current = 0;
+
+                const timer = setInterval(() => {
+                    current += increment;
+                    if(current >= target){
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    el.textContent = isDecimal ? current.toFixed(1) : Math.floor(current).toLocaleString('az');
+                }, step);
+            });
+        }
+    }, { threshold: 0.3 });
+
+    const counterSection = document.getElementById('counter-section');
+    if(counterSection) counterObs.observe(counterSection);
+
+    /* ─── ABOUT MINI STATS ─── */
+    const aboutStats = document.querySelectorAll('.about-stat .num[data-count]');
+    const aboutObs = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+            if(en.isIntersecting){
+                const el = en.target;
+                const target = parseInt(el.dataset.count);
+                let cur = 0;
+                const inc = target / 60;
+                const t = setInterval(() => {
+                    cur += inc;
+                    if(cur >= target){ cur = target; clearInterval(t); }
+                    el.textContent = Math.floor(cur).toLocaleString('az') + (target >= 100 ? '+' : '');
+                }, 24);
+                aboutObs.unobserve(el);
+            }
+        });
+    }, { threshold: 0.5 });
+    aboutStats.forEach(el => aboutObs.observe(el));
+
+    /* ─── WHATSAPP SİFARİŞ ─── */
+    const submitBtn = document.getElementById('form-submit-btn');
+    const formMsg = document.getElementById('form-msg');
+
+    if(submitBtn){
+        submitBtn.addEventListener('click', () => {
+            const name     = document.getElementById('fname').value.trim();
+            const phone    = document.getElementById('fphone').value.trim();
+            const date     = document.getElementById('fdate').value;
+            const time     = document.getElementById('ftime').value;
+            const guests   = document.getElementById('fguests').value;
+            const occasion = document.getElementById('foccasion').value;
+            const notes    = document.getElementById('fnotes').value.trim();
+            const ourNote  = document.getElementById('fournote').value.trim();
+
+            formMsg.style.display = 'none';
+            formMsg.className = '';
+
+            if(!name || !phone || !date || !time || !guests){
+                formMsg.textContent = '⚠ Xahiş edirik bütün məcburi sahələri doldurun.';
+                formMsg.className = 'error';
+                formMsg.style.display = 'block';
+                return;
+            }
+
+            const occasionMap = {
+                birthday: 'Ad günü 🎂',
+                anniversary: 'İlk tarix / Yıldönümü 💍',
+                business: 'İş görüşməsi 💼',
+                other: 'Digər'
+            };
+
+            // Format date nicely
+            const dateObj  = new Date(date);
+            const dateStr  = dateObj.toLocaleDateString('az-AZ', { day:'numeric', month:'long', year:'numeric' });
+
+            let msg = `🌸 *SAKURA SUSHI — YENİ SİFARİŞ*\n`;
+            msg += `━━━━━━━━━━━━━━━━━━━━\n\n`;
+            msg += `👤 *Ad Soyad:* ${name}\n`;
+            msg += `📞 *Telefon:* ${phone}\n`;
+            msg += `📅 *Tarix:* ${dateStr}\n`;
+            msg += `🕐 *Saat:* ${time}\n`;
+            msg += `👥 *Nəfər sayı:* ${guests} nəfər\n`;
+            if(occasion) msg += `🎉 *Mərasim:* ${occasionMap[occasion] || occasion}\n`;
+            if(notes)    msg += `💬 *Xüsusi istək:* ${notes}\n`;
+            if(ourNote)  msg += `\n📝 *Qeyd:* ${ourNote}\n`;
+            msg += `\n━━━━━━━━━━━━━━━━━━━━`;
+
+            const waURL = `https://wa.me/994105551234?text=${encodeURIComponent(msg)}`;
+            window.open(waURL, '_blank');
+
+            formMsg.textContent = `✓ WhatsApp açılır... Mesajı göndərməyi unutmayın!`;
+            formMsg.className = 'success';
+            formMsg.style.display = 'block';
+        });
+    }
+
+    /* ─── SMOOTH ANCHOR SCROLL (offset for fixed nav) ─── */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', e => {
+            const target = document.querySelector(a.getAttribute('href'));
+            if(target){
+                e.preventDefault();
+                const offset = 80;
+                const top = target.getBoundingClientRect().top + window.scrollY - offset;
+                window.scrollTo({ top, behavior: 'smooth' });
+            }
+        });
+    });
+
+    /* ─── SET MIN DATE FOR FORM ─── */
+    const dateInput = document.getElementById('fdate');
+    if(dateInput){
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+    }
+
+})();
+</script>
+</body>
+</html>
+  
